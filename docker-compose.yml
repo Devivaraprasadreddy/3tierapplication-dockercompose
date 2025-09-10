@@ -1,0 +1,66 @@
+version: "3.8"
+
+services:
+  # ================= FRONTEND =================
+  frontend:
+    build: ./frontend
+    container_name: ecommerce-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - REACT_APP_API_URL=http://backend:5000/api
+    networks:
+      - ecommerce-net
+
+  # ================= BACKEND =================
+  backend:
+    build: ./backend
+    container_name: ecommerce-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://db:27017/ecommerce
+      - JWT_SECRET=mysecretkey
+    depends_on:
+      - db
+    networks:
+      - ecommerce-net
+
+  # ================= DATABASE =================
+  db:
+    image: mongo:6
+    container_name: ecommerce-db
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - ecommerce-net
+
+  # ================= MONGO EXPRESS =================
+  mongo-express:
+    image: mongo-express
+    container_name: ecommerce-mongo-express
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: db
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: "true"
+    depends_on:
+      - db
+    networks:
+      - ecommerce-net
+
+# ================= VOLUMES =================
+volumes:
+  mongo_data:
+
+# ================= NETWORK =================
+networks:
+  ecommerce-net:
+    driver: bridge
